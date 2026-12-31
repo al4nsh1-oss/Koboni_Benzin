@@ -24,28 +24,14 @@ jobs:
         with:
           channel: stable
 
-      - name: Ensure Flutter project structure
+      - name: Ensure Android project exists
         run: |
-          if [ ! -f pubspec.yaml ]; then
-            flutter create --org com.example --project-name koboni_benzin .
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.example --project-name koboni_benzin .
           fi
           mkdir -p lib
           if [ -f main.dart ] && [ ! -f lib/main.dart ]; then
             mv main.dart lib/main.dart
-          fi
-          if [ ! -f lib/main.dart ]; then
-            cat << 'EOF' > lib/main.dart
-          import 'package:flutter/material.dart';
-
-          void main() {
-            runApp(const MaterialApp(
-              debugShowCheckedModeBanner: false,
-              home: Scaffold(
-                body: Center(child: Text('Koboni Benzin')),
-              ),
-            ));
-          }
-          EOF
           fi
 
       - name: Get dependencies
