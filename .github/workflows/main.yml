@@ -24,7 +24,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Ensure Android project exists
+      - name: Ensure Android project and enable desugaring
         run: |
           if [ ! -d android ]; then
             flutter create --platforms=android --org com.example --project-name koboni_benzin .
@@ -32,6 +32,23 @@ jobs:
           mkdir -p lib
           if [ -f main.dart ] && [ ! -f lib/main.dart ]; then
             mv main.dart lib/main.dart
+          fi
+          # Enable coreLibraryDesugaring for flutter_local_notifications
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/isCoreLibraryDesugaringEnabled = false/isCoreLibraryDesugaringEnabled = true/g' android/app/build.gradle.kts
+            if ! grep -q "isCoreLibraryDesugaringEnabled" android/app/build.gradle.kts; then
+              sed -i '/compileOptions {/a \        isCoreLibraryDesugaringEnabled = true' android/app/build.gradle.kts
+            fi
+            if ! grep -q "desugar_jdk_libs" android/app/build.gradle.kts; then
+              printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+            fi
+          elif [ -f android/app/build.gradle ]; then
+            if ! grep -q "coreLibraryDesugaringEnabled" android/app/build.gradle; then
+              sed -i '/compileOptions {/a \        coreLibraryDesugaringEnabled true' android/app/build.gradle
+            fi
+            if ! grep -q "desugar_jdk_libs" android/app/build.gradle; then
+              printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> android/app/build.gradle
+            fi
           fi
 
       - name: Get dependencies
